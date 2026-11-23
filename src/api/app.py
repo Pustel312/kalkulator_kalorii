@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from src.api.logs import router as logs_router
 from src.api.products import router as products_router
@@ -12,6 +13,7 @@ app = FastAPI(
     title="Kalkulator kalorii API",
     description="REST API do zarządzania produktami, posiłkami, dziennikiem żywieniowym i raportami.",
 )
+app.mount("/static", StaticFiles(directory="src/web/static"), name="static")
 
 app.include_router(products_router)
 app.include_router(logs_router)
