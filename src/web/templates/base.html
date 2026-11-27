@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Kalorii</title>
+    <title>PustyCalories</title>
     <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', path='/Images/Logo.png') }}">
 </head>
@@ -11,7 +11,7 @@
     <header class="h-16 shrink-0 border-b border-slate-200 bg-white">
         <div class="h-full max-w-5xl mx-auto px-4 text-xl font-bold flex items-center">
             <img src="{{ url_for('static', path='/Images/Logo.png') }}" alt="" class="h-8 w-8 mr-2">
-            <span class="text-xl font-semibold">PustyCalories</span>
+            <span class="text-xl font-semibold"><a href="/">PustyCalories</a></span>
             {% block header_auth %}
             <form class="ml-auto text-lg font-semibold" method="post" action="/logout">
                 <button type="submit">Wyloguj się</button>

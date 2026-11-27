@@ -2,42 +2,44 @@
 
 {% block content%}
     <a href="/">Powrot</a>
-    <a href="/add_product_page">Dodaj nowy produkt</a>
-    <h1>Produkty</h1>
+    <h1 class="mt-4 mb-4 text-4xl font-semibold">Produkty</h1>
     <form method="get">
-        <label for="phrase">Fraza</label>
-        <input id="phrase" name="phrase">
+        <label for="phrase" class="sr-only">Fraza</label>
+        <input id="phrase" name="phrase" class="border border-zinc-500 mt-4 mb-4" style="width: 20; height: 30px" placeholder="phrase">
         <button type="submit">Szukaj</button>
     </form>
-    <table>
-        <thead>
-            <tr>
-                <th>Produkt</th>
-                <th>Białko</th>
-                <th>Tłuszcze</th>
-                <th>Węglowodany</th>
-                <th>Kalorie</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for product in products %}
+    <div class="max-h-96 overflow-y-auto [scrollbar-none] [&::-webkit-scrollbar]:hidden">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.protein}}</td> 
-                    <td>{{ product.fat}}</td> 
-                    <td>{{ product.carbs}}</td> 
-                    <td>{{ product.calories }}</td>
-                    <td><a href="/edit_product_page/{{ product.id }}">Edytuj</a></td>
-                    <td>
-                        <form method="POST" action="/edit_product_visibility/{{ product.id }}">
-                            <input type="hidden" name="is_global" value="{{ 'false' if product.is_global else 'true' }}">
-                            <button type="submit">{{ "Globalny" if product.is_global else "Prywatny" }}</button>
-                        </form>
-                    </td>
+                    <th class="py-2 px-1">Produkt</th>
+                    <th class="py-2 px-1">Białko</th>
+                    <th class="py-2 px-1">Tłuszcze</th>
+                    <th class="py-2 px-1">Węglowodany</th>
+                    <th class="py-2 px-1">Kalorie</th>
                 </tr>
-            {% else %}
-                <tr><td colspan="5">Brak produktów</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td class="py-2 px-1">{{ product.name }}</td>
+                        <td class="py-2 px-1">{{ product.protein}}</td> 
+                        <td class="py-2 px-1">{{ product.fat}}</td> 
+                        <td class="py-2 px-1">{{ product.carbs}}</td> 
+                        <td class="py-2 px-1">{{ product.calories }}</td>
+                        <td class="py-2 px-1"><a href="/edit_product_page/{{ product.id }}">Edytuj</a></td>
+                        <td class="py-2 px-1">
+                            <form method="POST" action="/edit_product_visibility/{{ product.id }}">
+                                <input type="hidden" name="is_global" value="{{ 'false' if product.is_global else 'true' }}">
+                                <button type="submit">{{ "Globalny" if product.is_global else "Prywatny" }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">Brak produktów</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <a href="/add_product_page">Dodaj nowy produkt</a>
 {% endblock %}
