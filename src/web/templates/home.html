@@ -1,12 +1,24 @@
 {% extends "base.html" %}
 
 {% block content%}
-
-    <h1>Strona Główna</h1>
-    <form method="post" action="/logout">
-        <button type="submit">Wyloguj się</button>
-    </form>
-
-    <a href="products_page">Produkty</a>
-
+    <section class="grid grid-cols-6 h-[16vh]">
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="products_page">Produkty</a>
+        </div>
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="/">Komponenty</a>
+        </div>
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="/">Przepisy</a>
+        </div>
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="/">Logi</a>
+        </div>
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="/">Statystyki</a>
+        </div>
+        <div class="border border-slate-300 flex items-center justify-center text-center">
+            <a href="/">Użytkownik</a>
+        </div>
+    </section>
 {% endblock %}

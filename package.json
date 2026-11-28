@@ -1,0 +1,28 @@
+{
+  "name": "calorie_calculator",
+  "version": "1.0.0",
+  "description": "Backendowa aplikacja REST API do zarządzania produktami, logowania spożycia\r oraz generowania spersonalizowanych raportów żywieniowych.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pustel312/kalkulator_kalorii.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Pustel312/kalkulator_kalorii/issues"
+  },
+  "homepage": "https://github.com/Pustel312/kalkulator_kalorii#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
