@@ -6,7 +6,7 @@
 {% endif %}
 {% if product is defined %}
     <h1 class="mt-4 mb-4 text-4xl font-semibold">Edytuj produkt</h1>
-    <form method="post" class="w-full max-w-md">
+    <form id="edit-product-form" method="post" class="w-full max-w-md">
         <div class="mt-4 flex flex-col gap-1">
             <label for="name">Nazwa produktu</label>
             <input id="name" name="name" type="text" required value="{{ product.name }}" class="border border-zinc-400">
@@ -31,13 +31,18 @@
             <label for="carbs">Węglowodany</label>
             <input id="carbs" name="carbs" type="number" min="0" step="0.1" required value="{{ product.carbs }}" class="border border-zinc-400">
         </div>  
-        <button type="submit" class="text-l font-semibold mt-4 mb-4">Zmień produkt</button>
     </form>
-    {% if product.owner_id == current_user.id and not product.is_global %}        
-        <form method="post" action="/edit_product_page/delete/{{ product.id }}  ">
-            <button type="submit" class="text-l font-semibold mt-4 mb-4">Usuń produkt</button>
-        </form>
-    {% endif %}
+    <div class="mt-8 flex w-full max-w-md items-center justify-between">
+        {% if product.owner_id == current_user.id and not product.is_global %}
+            <form method="post" action="/edit_product_page/delete/{{ product.id }}">
+                <button type="submit" class="inline-flex h-9 items-center rounded-md bg-slate-900 px-4 font-medium text-white hover:bg-slate-700">Usuń produkt</button>
+            </form>
+        {% endif %}
+
+        <button type="submit" form="edit-product-form" class="ml-auto inline-flex h-9 items-center rounded-md bg-slate-900 px-4 font-medium text-white hover:bg-slate-700">
+            Zapisz zmiany
+        </button>
+    </div>
 
 {% endif %}
 {% endblock %}
