@@ -8,8 +8,6 @@
       "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
-    --color-amber-50: oklch(98.7% 0.022 95.277);
-    --color-amber-500: oklch(76.9% 0.188 70.08);
     --color-slate-50: oklch(98.4% 0.003 247.858);
     --color-slate-100: oklch(96.8% 0.007 247.896);
     --color-slate-200: oklch(92.9% 0.013 255.508);
@@ -204,9 +202,6 @@
   .static {
     position: static;
   }
-  .mx-4 {
-    margin-inline: calc(var(--spacing) * 4);
-  }
   .mx-auto {
     margin-inline: auto;
   }
@@ -263,30 +258,6 @@
   }
   .h-full {
     height: 100%;
-  }
-  .max-h-9 {
-    max-height: calc(var(--spacing) * 9);
-  }
-  .max-h-80 {
-    max-height: calc(var(--spacing) * 80);
-  }
-  .max-h-85 {
-    max-height: calc(var(--spacing) * 85);
-  }
-  .max-h-86 {
-    max-height: calc(var(--spacing) * 86);
-  }
-  .max-h-87 {
-    max-height: calc(var(--spacing) * 87);
-  }
-  .max-h-88 {
-    max-height: calc(var(--spacing) * 88);
-  }
-  .max-h-90 {
-    max-height: calc(var(--spacing) * 90);
-  }
-  .max-h-95 {
-    max-height: calc(var(--spacing) * 95);
   }
   .max-h-96 {
     max-height: calc(var(--spacing) * 96);
@@ -357,12 +328,6 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
   }
-  .border-amber-50 {
-    border-color: var(--color-amber-50);
-  }
-  .border-amber-500 {
-    border-color: var(--color-amber-500);
-  }
   .border-slate-200 {
     border-color: var(--color-slate-200);
   }
@@ -408,9 +373,6 @@
   .py-2 {
     padding-block: calc(var(--spacing) * 2);
   }
-  .py-4 {
-    padding-block: calc(var(--spacing) * 4);
-  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -419,9 +381,6 @@
   }
   .text-left {
     text-align: left;
-  }
-  .text-right {
-    text-align: right;
   }
   .text-4xl {
     font-size: var(--text-4xl);
