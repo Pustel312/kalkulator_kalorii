@@ -9,7 +9,7 @@ from src.api.products import (
     change_product_visibility_endpoint,
     create_product_endpoint,
     delete_products_endpoint,
-    get_products,
+    get_products_by_type_endpoint,
     search_products_endpoint,
     update_product_endpoint,
 )
@@ -18,6 +18,7 @@ from src.database.products import load_owned_product_by_id
 from src.database.session import get_db
 from src.models import User
 from src.schemas import ProductCreate, ProductUpdate
+from src.enums import ProductType
 
 router = APIRouter()
 
@@ -25,29 +26,32 @@ templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates"
 
 
 @router.get("/add_product_page")
-def add_product_page(request: Request):
+def add_product_page(request: Request, mode: str = "simple"):
     return templates.TemplateResponse(
-        request=request, name="products/add_product_page.html"
+        request=request,
+        name="products/add_product_page.html", 
+        context={"mode": mode}
     )
 
 
 @router.get("/products_page")
 def products_page(
     request: Request,
+    type: ProductType = ProductType.dish,
     phrase: str = "",
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ):
     if phrase:
         products = search_products_endpoint(
-            phrase=phrase, session=session, current_user=current_user
+            type=type, phrase=phrase, session=session, current_user=current_user
         )
     else:
-        products = get_products(session=session, current_user=current_user)
+        products = get_products_by_type_endpoint(type, session=session, current_user=current_user)
     return templates.TemplateResponse(
         request=request,
         name="products/products_page.html",
-        context={"products": products},
+        context={"products": products, "type": type},
     )
 
 

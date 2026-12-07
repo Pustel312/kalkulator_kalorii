@@ -16,6 +16,7 @@ from src.database.products import (
     delete_recipe,
     load_components,
     load_products,
+    load_products_by_type,
     load_products_by_id,
     load_recipe_by_product_id,
     search_products,
@@ -34,6 +35,8 @@ from src.schemas import (
     ProductResponse,
     ProductUpdate,
 )
+
+from src.enums import ProductType
 
 router = APIRouter()
 
@@ -85,14 +88,21 @@ def get_products(
     products = load_products(session, current_user.id)
     return products
 
+@router.get("/products", tags=["Products"], response_model=list[ProductResponse])
+def get_products_by_type_endpoint(
+    type: ProductType, session: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    products = load_products_by_type(type, session, current_user.id)
+    return products
 
 @router.get("/products/search", tags=["Products"], response_model=list[ProductResponse])
 def search_products_endpoint(
     phrase: str,
+    type: ProductType = ProductType.dish,
     session: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    products = search_products(session, phrase, current_user.id)
+    products = search_products(type, session, phrase, current_user.id)
     return products
 
 

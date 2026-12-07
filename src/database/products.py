@@ -49,6 +49,16 @@ def load_products(session: Session, owner_id: int):
     products = result.scalars().all()
     return products
 
+def load_products_by_type(type: ProductType, session: Session, owner_id: int):
+    stmt = select(Product).where(
+        Product.type == type,
+        Product.active.is_(True),
+        or_(Product.owner_id == owner_id, Product.is_global.is_(True)),
+    )
+    result = session.execute(stmt)
+    products = result.scalars().all()
+    return products
+
 
 def load_products_by_id(session: Session, product_id: int, owner_id: int):
     stmt = select(Product).where(
@@ -82,13 +92,14 @@ def load_owned_product_by_id(session: Session, product_id: int, owner_id: int):
     return product
 
 
-def search_products(session: Session, phrase: str, owner_id: int):
+def search_products(type: ProductType, session: Session, phrase: str, owner_id: int):
     stmt = (
         select(Product)
         .where(Product.name.contains(phrase))
         .where(
             Product.active.is_(True),
             or_(Product.owner_id == owner_id, Product.is_global.is_(True)),
+            Product.type == type,
         )
     )
     result = session.execute(stmt)

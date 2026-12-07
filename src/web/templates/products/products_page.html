@@ -8,6 +8,7 @@
             <input id="phrase" name="phrase"
                 class="h-9 rounded-md border border-zinc-500 px-2"
                 placeholder="Szukaj produktu">
+            <input type="hidden" name="type" value="{{ type.value }}">
             <button type="submit" class="h-9 rounded-md border border-slate-300 bg-white px-4 font-medium hover:bg-slate 100">Szukaj</button>
         </form>
 
@@ -16,8 +17,21 @@
             Dodaj produkt
         </a>
     </div>
-
     </form>
+    <nav class="mb-4 grid grid-cols-3">
+        <a href="/products_page?type=ingredient"
+        class="border border-slate-300 py-3 text-center">
+            Składniki
+        </a>
+        <a href="/products_page?type=product"
+        class="border border-slate-300 py-3 text-center">
+            Produkty
+        </a>
+        <a href="/products_page?type=dish"
+        class="border border-slate-300 py-3 text-center">
+            Dania
+        </a>
+    </nav>
     <div class="max-h-96 overflow-y-auto [scrollbar-none] [&::-webkit-scrollbar]:hidden">
         <table class="w-full">
             <thead>
