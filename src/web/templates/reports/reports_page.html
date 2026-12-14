@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <nav class="mb-4 grid grid-cols-4">
+        <a href="/reports_page?period=day"
+        class="border border-slate-300 py-3 text-center">
+            Dzień
+        </a>
+        <a href="/reports_page?period=week"
+        class="border border-slate-300 py-3 text-center">
+            Tydzień
+        </a>
+        <a href="/reports_page?period=month"
+        class="border border-slate-300 py-3 text-center">
+            Miesiąc
+        </a>
+        <a href="/reports_page?period=year"
+        class="border border-slate-300 py-3 text-center">
+            Rok
+        </a>
+    </nav>
+    {% if report.period.value == "day" %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h1 class="mt-1 mb-1 text-2xl font-semibold">Spożycie</h1>
+            <div class="h-6 rounded-full overflow-hidden w-full relative">
+                <div class="absolute bottom-0 h-full w-full bg-blue-500/20">
+
+                </div>
+                <div class="absolute bottom-0 h-full max-w-full bg-blue-500" style="width: {{ report.calories_eaten / report.target_calories * 100 }}%">
+                    
+                </div>
+                <div class="absolute bottom-0 h-full max-w-full bg-red-400" style="width: {{ report.exceeded_calories / report.target_calories * 100}}%">
+                    
+                </div>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="mt-1 mb-1 text-xl font-semibold">Kalorie: {{ report.calories_eaten | round | int }} / {{ report.target_calories | round | int}}</span>
+                {% if report.remaining_calories > 0 %}
+                    <span class="mt-1 mb-1 text-xl font-semibold">Pozostało: {{ report.remaining_calories }}</span>       
+                {% elif report.exceeded_calories > 0 %}
+                    <span class="mt-1 mb-1 text-xl font-semibold">Nadwyżka: {{ report.exceeded_calories }}</span>   
+                {% else %}
+                    <span class="mt-1 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

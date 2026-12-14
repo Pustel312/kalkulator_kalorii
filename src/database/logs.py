@@ -43,6 +43,7 @@ def load_logs(session: Session, user_id: int):
     logs = result.scalars().all()
     return logs
 
+
 def load_log_by_id(session: Session, log_id: int, user_id: int):
     stmt = select(Log).where(Log.id == log_id, Log.user_id == user_id)
     result = session.execute(stmt)

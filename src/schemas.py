@@ -128,6 +128,7 @@ class PeriodReport(BaseModel):
     tdee: int = Field(..., ge=0, description="User TDEE")
 
     target_calories: int = Field(..., ge=0, description="User target calories")
+    calories_eaten: int = Field(..., ge=0, description="User eaten calories")
     remaining_calories: int = Field(
         ..., ge=0, description="Remaining calories for user"
     )

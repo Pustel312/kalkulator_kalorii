@@ -1,16 +1,16 @@
+from datetime import date as Date
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from datetime import date as Date
-from typing import Literal
 
 from src.api.logs import (
-    get_logs_endpoint,
+    create_log_endpoint,
     get_logs_by_date_endpoint,
-    create_log_endpoint
+    get_logs_endpoint,
 )
 from src.auth import get_current_user
 from src.database.session import get_db
@@ -21,12 +21,13 @@ router = APIRouter()
 
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
 
+
 @router.get("/logs_page")
 def logs_page(
     request: Request,
     phrase: Date | Literal[""] | None = None,
     current_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db)
+    session: Session = Depends(get_db),
 ):
     if phrase:
         logs = get_logs_by_date_endpoint(
@@ -35,23 +36,21 @@ def logs_page(
     else:
         logs = get_logs_endpoint(session=session, current_user=current_user)
     return templates.TemplateResponse(
-        request=request,
-        name="logs/logs_page.html",
-        context={"logs": logs}
+        request=request, name="logs/logs_page.html", context={"logs": logs}
     )
+
 
 @router.get("/add_log_page")
 def add_product_page(request: Request):
-    return templates.TemplateResponse(
-        request=request, name="logs/add_log_page.html"
-    )
+    return templates.TemplateResponse(request=request, name="logs/add_log_page.html")
+
 
 @router.post("/add_log_page")
 def add_product_on_page(
     request: Request,
     log: LogCreate = Form(),
     current_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db)
+    session: Session = Depends(get_db),
 ):
     try:
         create_log_endpoint(

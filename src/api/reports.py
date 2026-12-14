@@ -63,6 +63,7 @@ def sum_period_endpoint(
         "bmr": bmr,
         "tdee": tdee,
         "target_calories": target_calories * days,
+        "calories_eaten": report["calories"],
         "remaining_calories": calories["remaining_calories"],
         "exceeded_calories": calories["exceeded_calories"],
         "protein_min": macros["protein_min"] * days,
