@@ -1,7 +1,9 @@
 from datetime import date as Date
 from decimal import Decimal
 
+from src.core.periods import calculate_days, calculate_period
 from src.enums import (
+    PeriodType,
     UserProfileActivityLevel,
     UserProfileSex,
     UserProfileWeightGoalRate,
@@ -142,20 +144,128 @@ def calculate_macro(target_calories: int):
     }
 
 
-def calories_comparision(target_calories: int, eaten_calories: int) -> int:
+def calories_comparision(target_calories: int, eaten_calories: int) -> dict:
     remaining_calories = max(target_calories - eaten_calories, 0)
     exceeded_calories = max(eaten_calories - target_calories, 0)
+    percentage_calories = (eaten_calories / target_calories) * 100
     return {
         "remaining_calories": round(remaining_calories),
         "exceeded_calories": round(exceeded_calories),
+        "percentage_calories": round(percentage_calories),
     }
-
-
-def calculate_days(date_from: Date, date_to: Date) -> int:
-    days = (date_to - date_from).days + 1
-    return days
 
 
 def calculate_standard_portion(weight: float) -> float:
     factor = 100 / weight
     return factor
+
+
+def requirements_and_consumption_comparison(
+    requirements: dict, consumption: dict
+) -> dict:
+    """
+    Porównuje zapotrzebowanie użytkownika z rzeczywistym spożyciem.
+
+    Źródła danych:
+        requirements - wynik user_requirements_endpoint()
+        consumption - wynik user_consumption_endpoint()
+
+    Wykorzystywane funkcje:
+        calculate_days() - oblicza długość okresu.
+        calories_comparision() - oblicza dzienny i okresowy bilans kalorii.
+
+    Zwracany słownik:
+        period - rodzaj okresu.
+        date_from, date_to - granice okresu.
+        daily_requirements - dzienne zapotrzebowanie, BMR i TDEE.
+        daily_consumption - spożycie i bilans dla poszczególnych dni.
+        period_requirements - zapotrzebowanie za cały okres.
+        period_consumption - suma spożycia za cały okres.
+        period_balance - bilans kaloryczny całego okresu.
+    """
+
+    # obliczanie liczby dni dla podanego okresu
+    days = calculate_days(consumption["date_from"], consumption["date_to"])
+
+    # oblicza zapotrzebowanie na podany okres czasu
+    period_requirements = {}
+
+    for requirement in requirements:
+        # BMR i TDEE pozostają wartościami dziennymi
+        if requirement in ("bmr", "tdee"):
+            continue
+        period_requirements[requirement] = requirements[requirement] * days
+
+    # oblicza sume spozytych kalorii i makroskladnikow za caly okres czasu
+    calories = 0
+    protein = 0
+    fat = 0
+    carbs = 0
+    for day in consumption["period_report"].values():
+        calories += day["calories"]
+        protein += day["protein"]
+        fat += day["fat"]
+        carbs += day["carbs"]
+        calories_comp = calories_comparision(
+            requirements["target_calories"], day["calories"]
+        )
+        day.update(calories_comp)
+    calorie_values = calories_comparision(
+        period_requirements["target_calories"], calories
+    )
+
+    return {
+        "period": consumption["period"],
+        "date_from": consumption["date_from"],
+        "date_to": consumption["date_to"],
+        "daily_requirements": requirements,
+        "daily_consumption": consumption["period_report"],
+        "period_requirements": period_requirements,
+        "period_consumption": {
+            "calories": calories,
+            "protein": protein,
+            "fat": fat,
+            "carbs": carbs,
+        },
+        "period_balance": calorie_values,
+    }
+
+
+def aggregate_monthly_reports(report_data: dict):
+    # miesięczne kalorie i makroskładniki użytkownika
+    monthly_reports = {}
+    for date, day in report_data["daily_consumption"].items():
+        month = date.month
+
+        if month not in monthly_reports:
+            monthly_requirements = {}
+
+            date_from, date_to = calculate_period(PeriodType.month, date)
+            days = calculate_days(date_from, date_to)
+            for data in report_data["daily_requirements"]:
+                # BMR i TDEE pozostają wartościami dziennymi
+                if data in ("bmr", "tdee"):
+                    continue
+                monthly_requirements[data] = (
+                    report_data["daily_requirements"][data] * days
+                )
+            monthly_reports[month] = {
+                "calories": 0,
+                "protein": 0,
+                "fat": 0,
+                "carbs": 0,
+                "requirements": monthly_requirements,
+            }
+
+        monthly_reports[month]["calories"] += day["calories"]
+        monthly_reports[month]["protein"] += day["protein"]
+        monthly_reports[month]["fat"] += day["fat"]
+        monthly_reports[month]["carbs"] += day["carbs"]
+
+        for month in monthly_reports.values():
+            month.update(
+                calories_comparision(
+                    month["requirements"]["target_calories"], month["calories"]
+                )
+            )
+    return monthly_reports

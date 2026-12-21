@@ -3,46 +3,154 @@
 {% block content %}
     <nav class="mb-4 grid grid-cols-4">
         <a href="/reports_page?period=day"
-        class="border border-slate-300 py-3 text-center">
+        class="border border-slate-300 py-3 text-center {% if report_data.period.value == 'day' %}bg-slate-400 text-white{% endif %}">
             Dzień
         </a>
         <a href="/reports_page?period=week"
-        class="border border-slate-300 py-3 text-center">
+        class="border border-slate-300 py-3 text-center {% if report_data.period.value == 'week' %}bg-slate-400 text-white{% endif %}">
             Tydzień
         </a>
         <a href="/reports_page?period=month"
-        class="border border-slate-300 py-3 text-center">
+        class="border border-slate-300 py-3 text-center {% if report_data.period.value == 'month' %}bg-slate-400 text-white{% endif %}">
             Miesiąc
         </a>
         <a href="/reports_page?period=year"
-        class="border border-slate-300 py-3 text-center">
+        class="border border-slate-300 py-3 text-center {% if report_data.period.value == 'year' %}bg-slate-400 text-white{% endif %}">
             Rok
         </a>
     </nav>
-    {% if report.period.value == "day" %}
+    {% if report_data.period.value == "day" %}
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h1 class="mt-1 mb-1 text-2xl font-semibold">Spożycie</h1>
+            <h1 class="mt-3 mb-3 text-2xl font-semibold">Spożycie dzienne</h1>
             <div class="h-6 rounded-full overflow-hidden w-full relative">
                 <div class="absolute bottom-0 h-full w-full bg-blue-500/20">
 
                 </div>
-                <div class="absolute bottom-0 h-full max-w-full bg-blue-500" style="width: {{ report.calories_eaten / report.target_calories * 100 }}%">
+                <div class="absolute bottom-0 h-full max-w-full bg-blue-500" style="width: {{ report_data.period_balance.percentage_calories }}%">
                     
                 </div>
-                <div class="absolute bottom-0 h-full max-w-full bg-red-400" style="width: {{ report.exceeded_calories / report.target_calories * 100}}%">
+                <div class="absolute bottom-0 h-full max-w-full bg-red-400" style="width: {{ report_data.period_balance.exceeded_calories / report_data.daily_requirements.target_calories * 100}}%">
                     
                 </div>
             </div>
             <div class="flex justify-between items-center">
-                <span class="mt-1 mb-1 text-xl font-semibold">Kalorie: {{ report.calories_eaten | round | int }} / {{ report.target_calories | round | int}}</span>
-                {% if report.remaining_calories > 0 %}
-                    <span class="mt-1 mb-1 text-xl font-semibold">Pozostało: {{ report.remaining_calories }}</span>       
-                {% elif report.exceeded_calories > 0 %}
-                    <span class="mt-1 mb-1 text-xl font-semibold">Nadwyżka: {{ report.exceeded_calories }}</span>   
+                <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.daily_requirements.target_calories | round | int}}</span>
+                {% if report_data.period_balance.remaining_calories > 0 %}
+                    <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
+                {% elif report_data.period_balance.exceeded_calories > 0 %}
+                    <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
                 {% else %}
-                    <span class="mt-1 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
+                    <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
                 {% endif %}
             </div>
         </div>
+    {% elif report_data.period.value == "week" %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
+                <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie tygodniowe</h1>
+                <div class="grid grid-cols-7 gap-20"> <!-- podział na 7 rownych czesci-->
+                    {% for date, day in report_data.daily_consumption.items() %}
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="h-60 overflow-hidden rounded-2xl w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
+                            <div>
+                                <div class="absolute bottom-0 w-full h-full bg-blue-500/20">
+
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.percentage_calories }}%">
+                                    
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.exceeded_calories / report_data.daily_requirements.target_calories * 100 }}%">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-s text-slate-500">{{ weekdays_list[loop.index0]}}</span> <!-- wrzuca kolejne elementy listy -->
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
+                    {% if report_data.period_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
+                    {% elif report_data.period_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    {% else %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
+                    {% endif %}
+                </div>
+            </div>
+    {% elif report_data.period.value == "month" %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
+                <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie miesięczne</h1>
+                <div class="grid gap-2" style="grid-template-columns: repeat({{ report_data.daily_consumption | length}}, 1fr)"> <!-- dynamiczny podzial na czesci w zaleznosci od liczby elementow daily_consumption-->
+                    {% for date, day in report_data.daily_consumption.items() %}
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="h-60 overflow-hidden rounded-md w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
+                            <div>
+                                <div class="absolute bottom-0 w-full h-full bg-blue-500/10">
+
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.percentage_calories }}%">
+                                    
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.exceeded_calories / report_data.daily_requirements.target_calories * 100 }}%">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500">{{ date.day }}</span> <!-- wrzuca kolejne dni miesiąca -->
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
+                    {% if report_data.period_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
+                    {% elif report_data.period_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    {% else %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
+                    {% endif %}
+                </div>
+            </div>
+    {% elif report_data.period.value == "year" %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
+                <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie roczne</h1>
+                <div class="grid grid-cols-12 gap-4"> <!-- podział na 12 rownych czesci-->
+                    {% for month, data in monthly_report.items() %}
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="h-60 overflow-hidden rounded-2xl w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
+                            <div>
+                                <div class="absolute bottom-0 w-full h-full bg-blue-500/10">
+
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ data.percentage_calories }}%">
+                                    
+                                </div>
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ data.exceeded_calories / data.requirements.target_calories * 100 }}%">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-s text-slate-500">{{ months_list[loop.index0]}}</span> <!-- wrzuca kolejne miesiące -->
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
+                    {% if report_data.period_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
+                    {% elif report_data.period_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    {% else %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
+                    {% endif %}
+                </div>
+            </div>
     {% endif %}
 {% endblock %}
