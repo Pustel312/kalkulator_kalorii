@@ -3,6 +3,7 @@ from datetime import date as Date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.typed_dicts import Consumption
 from src.models import Log, Product
 from src.schemas import AvgWeightReport, Top3Report
 
@@ -11,7 +12,7 @@ from src.schemas import AvgWeightReport, Top3Report
 
 def load_daily_consumption(
     session: Session, date_from: Date, date_to: Date, user_id: int
-):
+) -> dict[Date, Consumption]:
     """
     Funkcja ma za zadanie grupować wyniki dla kalorii i makroskładników podług dat i zwracać
     słownik z danymi.
@@ -23,20 +24,18 @@ def load_daily_consumption(
             func.coalesce(func.sum(Log.fat), 0),
             func.coalesce(func.sum(Log.carbs), 0),
             Log.date,
-            func.count(Log.id),
         )
         .where(Log.date.between(date_from, date_to), Log.user_id == user_id)
         .group_by(Log.date)
     )
     result = session.execute(stmt).all()
     daily_consumption = {}
-    for calories, protein, fat, carbs, date, log_count in result:
+    for calories, protein, fat, carbs, date in result:
         daily_consumption[date] = {
             "calories": calories,
             "protein": protein,
             "fat": fat,
             "carbs": carbs,
-            "log_count": log_count,
         }
     return daily_consumption
 
