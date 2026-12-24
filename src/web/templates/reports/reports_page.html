@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
+
+
     <nav class="mb-4 grid grid-cols-4">
         <a href="/reports_page?period=day"
         class="border border-slate-300 py-3 text-center {% if report_data.period.value == 'day' %}bg-slate-400 text-white{% endif %}">
@@ -19,46 +21,132 @@
             Rok
         </a>
     </nav>
+
+
+
     {% if report_data.period.value == "day" %}
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-10 mb-10"> <!-- WYKRES KALORII -->
             <h1 class="mt-3 mb-3 text-2xl font-semibold">Spożycie dzienne</h1>
             <div class="h-6 rounded-full overflow-hidden w-full relative">
                 <div class="absolute bottom-0 h-full w-full bg-blue-500/20">
 
                 </div>
-                <div class="absolute bottom-0 h-full max-w-full bg-blue-500" style="width: {{ report_data.period_balance.percentage_calories }}%">
+                <div class="absolute bottom-0 h-full max-w-full bg-blue-500" style="width: {{ report_data.calorie_balance.percentage_calories }}%">
                     
                 </div>
-                <div class="absolute bottom-0 h-full max-w-full bg-red-400" style="width: {{ report_data.period_balance.exceeded_calories / report_data.daily_requirements.target_calories * 100}}%">
+                <div class="absolute bottom-0 h-full max-w-full bg-red-400" style="width: {{ report_data.calorie_balance.exceeded_calories / report_data.requirements.target_calories * 100}}%">
                     
                 </div>
             </div>
             <div class="flex justify-between items-center">
-                <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.daily_requirements.target_calories | round | int}}</span>
-                {% if report_data.period_balance.remaining_calories > 0 %}
-                    <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
-                {% elif report_data.period_balance.exceeded_calories > 0 %}
-                    <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.consumption.calories | round | int }} / {{ report_data.requirements.target_calories | round | int}}</span>
+                {% if report_data.calorie_balance.remaining_calories > 0 %}
+                    <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.calorie_balance.remaining_calories }}</span>       
+                {% elif report_data.calorie_balance.exceeded_calories > 0 %}
+                    <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.calorie_balance.exceeded_calories }}</span>   
                 {% else %}
                     <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
                 {% endif %}
             </div>
         </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-10 mb-10"> <!-- WYKRES MAKROSKLADNIKOW -->
+            <h1 class="mt-3 mb-3 text-2xl font-semibold text-center">Spożycie dzienne - makroskładniki</h1>
+
+            <div class="grid grid-cols-3 gap-20 mr-55 ml-55"> <!-- podział na 3 rowne czesci-->
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-blue-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500  z-20" style="height: {{ (report_data.requirements.protein_min*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.protein_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-blue-400 z-10" style="height: {{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[0] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.protein | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.protein_min }}-{{ report_data.requirements.protein_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-yellow-400/10">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_min*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_max*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-amber-400/60 z-10" style="height: {{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[1] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.fat | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.fat_min }}-{{ report_data.requirements.fat_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-purple-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_min*4 / report_data.requirements.target_calories) * 100 }}%">
+                            
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-purple-400 z-10" style="height: {{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[2] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.carbs | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.carbs_min }}-{{ report_data.requirements.carbs_max }} </span> 
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+
     {% elif report_data.period.value == "week" %}
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
                 <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie tygodniowe</h1>
                 <div class="grid grid-cols-7 gap-20"> <!-- podział na 7 rownych czesci-->
-                    {% for date, day in report_data.daily_consumption.items() %}
+                    {% for date, day in report_data.days.items() %}
                     <div class="flex flex-col items-center gap-2">
                         <div class="h-60 overflow-hidden rounded-2xl w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
                             <div>
                                 <div class="absolute bottom-0 w-full h-full bg-blue-500/20">
 
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.percentage_calories }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.calorie_balance.percentage_calories }}%">
                                     
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.exceeded_calories / report_data.daily_requirements.target_calories * 100 }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.calorie_balance.exceeded_calories / day.requirements.target_calories * 100 }}%">
                                     
                                 </div>
                             </div>
@@ -70,31 +158,111 @@
                     {% endfor %}
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
-                    {% if report_data.period_balance.remaining_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
-                    {% elif report_data.period_balance.exceeded_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.consumption.calories | round | int }} / {{ report_data.requirements.target_calories | round | int}}</span>
+                    {% if report_data.calorie_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.calorie_balance.remaining_calories }}</span>       
+                    {% elif report_data.calorie_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.calorie_balance.exceeded_calories }}</span>   
                     {% else %}
                         <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
                     {% endif %}
                 </div>
             </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-10 mb-10"> <!-- WYKRES MAKROSKLADNIKOW -->
+            <h1 class="mt-3 mb-3 text-2xl font-semibold text-center">Spożycie tygodniowe - makroskładniki</h1>
+
+            <div class="grid grid-cols-3 gap-20 mr-55 ml-55"> <!-- podział na 3 rowne czesci-->
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-blue-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500  z-20" style="height: {{ (report_data.requirements.protein_min*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.protein_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-blue-400 z-10" style="height: {{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[0] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.protein | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.protein_min }}-{{ report_data.requirements.protein_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-yellow-400/10">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_min*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_max*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-amber-400/60 z-10" style="height: {{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[1] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.fat | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.fat_min }}-{{ report_data.requirements.fat_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-purple-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_min*4 / report_data.requirements.target_calories) * 100 }}%">
+                            
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-purple-400 z-10" style="height: {{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[2] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.carbs | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.carbs_min }}-{{ report_data.requirements.carbs_max }} </span> 
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+            
     {% elif report_data.period.value == "month" %}
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
                 <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie miesięczne</h1>
-                <div class="grid gap-2" style="grid-template-columns: repeat({{ report_data.daily_consumption | length}}, 1fr)"> <!-- dynamiczny podzial na czesci w zaleznosci od liczby elementow daily_consumption-->
-                    {% for date, day in report_data.daily_consumption.items() %}
+                <div class="grid gap-2" style="grid-template-columns: repeat({{ report_data.days | length}}, 1fr)"> <!-- dynamiczny podzial na czesci w zaleznosci od liczby elementow daily_consumption-->
+                    {% for date, day in report_data.days.items() %}
                     <div class="flex flex-col items-center gap-2">
                         <div class="h-60 overflow-hidden rounded-md w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
                             <div>
                                 <div class="absolute bottom-0 w-full h-full bg-blue-500/10">
 
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.percentage_calories }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ day.calorie_balance.percentage_calories }}%">
                                     
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.exceeded_calories / report_data.daily_requirements.target_calories * 100 }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ day.calorie_balance.exceeded_calories / day.requirements.target_calories * 100 }}%">
                                     
                                 </div>
                             </div>
@@ -106,31 +274,110 @@
                     {% endfor %}
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
-                    {% if report_data.period_balance.remaining_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
-                    {% elif report_data.period_balance.exceeded_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.consumption.calories | round | int }} / {{ report_data.requirements.target_calories | round | int}}</span>
+                    {% if report_data.calorie_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.calorie_balance.remaining_calories }}</span>       
+                    {% elif report_data.calorie_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.calorie_balance.exceeded_calories }}</span>   
                     {% else %}
                         <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
                     {% endif %}
                 </div>
             </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-10 mb-10"> <!-- WYKRES MAKROSKLADNIKOW -->
+            <h1 class="mt-3 mb-3 text-2xl font-semibold text-center">Spożycie miesięczne - makroskładniki</h1>
+
+            <div class="grid grid-cols-3 gap-20 mr-55 ml-55"> <!-- podział na 3 rowne czesci-->
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-blue-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500  z-20" style="height: {{ (report_data.requirements.protein_min*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.protein_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-blue-400 z-10" style="height: {{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[0] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.protein | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.protein_min }}-{{ report_data.requirements.protein_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-yellow-400/10">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_min*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_max*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-amber-400/60 z-10" style="height: {{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[1] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.fat | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.fat_min }}-{{ report_data.requirements.fat_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-purple-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_min*4 / report_data.requirements.target_calories) * 100 }}%">
+                            
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-purple-400 z-10" style="height: {{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[2] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.carbs | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.carbs_min }}-{{ report_data.requirements.carbs_max }} </span> 
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     {% elif report_data.period.value == "year" %}
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"> <!-- definiuje cale pole wewnatrz ktorego znajduja sie wykresy-->
                 <h1 class="mt-1 mb-3 text-2xl font-semibold">Spożycie roczne</h1>
                 <div class="grid grid-cols-12 gap-4"> <!-- podział na 12 rownych czesci-->
-                    {% for month, data in monthly_report.items() %}
+                    {% for month, data in report_data.months.items() %}
                     <div class="flex flex-col items-center gap-2">
                         <div class="h-60 overflow-hidden rounded-2xl w-full relative"> <!-- definiuje pojedynczy wykres, maksymalna wysokosc, zaokraglone krawedzie, przycinanie elementow wychodzacych poza kontener-->
                             <div>
                                 <div class="absolute bottom-0 w-full h-full bg-blue-500/10">
 
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ data.percentage_calories }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-blue-500" style="height: {{ data.calorie_balance.percentage_calories }}%">
                                     
                                 </div>
-                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ data.exceeded_calories / data.requirements.target_calories * 100 }}%">
+                                <div class="absolute bottom-0 w-full max-h-full bg-red-400" style="height: {{ data.calorie_balance.exceeded_calories / data.requirements.target_calories * 100 }}%">
                                     
                                 </div>
                             </div>
@@ -142,15 +389,94 @@
                     {% endfor %}
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.period_consumption.calories | round | int }} / {{ report_data.period_requirements.target_calories | round | int}}</span>
-                    {% if report_data.period_balance.remaining_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.period_balance.remaining_calories }}</span>       
-                    {% elif report_data.period_balance.exceeded_calories > 0 %}
-                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.period_balance.exceeded_calories }}</span>   
+                    <span class="mt-3 mb-1 text-xl font-semibold">Kalorie: {{ report_data.consumption.calories | round | int }} / {{ report_data.requirements.target_calories | round | int}}</span>
+                    {% if report_data.calorie_balance.remaining_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Pozostało: {{ report_data.calorie_balance.remaining_calories }}</span>       
+                    {% elif report_data.calorie_balance.exceeded_calories > 0 %}
+                        <span class="mt-3 mb-1 text-xl font-semibold">Nadwyżka: {{ report_data.calorie_balance.exceeded_calories }}</span>   
                     {% else %}
                         <span class="mt-3 mb-1 text-xl font-semibold">Cel osiągnięty!</span>   
                     {% endif %}
                 </div>
             </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mt-10 mb-10"> <!-- WYKRES MAKROSKLADNIKOW -->
+            <h1 class="mt-3 mb-3 text-2xl font-semibold text-center">Spożycie roczne - makroskładniki</h1>
+
+            <div class="grid grid-cols-3 gap-20 mr-55 ml-55"> <!-- podział na 3 rowne czesci-->
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-blue-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500  z-20" style="height: {{ (report_data.requirements.protein_min*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.protein_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-blue-400 z-10" style="height: {{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.protein*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[0] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.protein | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.protein_min }}-{{ report_data.requirements.protein_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-yellow-400/10">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_min*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.fat_max*9 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-amber-400/60 z-10" style="height: {{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.fat*9 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[1] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.fat | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.fat_min }}-{{ report_data.requirements.fat_max }} </span> 
+                    </div>
+                </div>
+
+
+
+                <div class="flex flex-col items-center gap-2"> <!-- podzial na kolumne-podpis -->
+                    <div class="relative h-60 overflow-hidden rounded-xl w-full"> <!-- punkt odniesienia dla pozostalych kolumn-->
+                        <div class="absolute bottom-0 w-full h-full bg-purple-400/20">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_min*4 / report_data.requirements.target_calories) * 100 }}%">
+                            
+                        </div>
+                        <div class="absolute bottom-0 w-full border-t border-dashed border-slate-500 z-20" style="height: {{ (report_data.requirements.carbs_max*4 / report_data.requirements.target_calories) * 100 }}%">
+
+                        </div>
+                        <div class="absolute bottom-0 w-full bg-purple-400 z-10" style="height: {{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) }}%">
+                            <span class="absolute bottom-0 left-0 w-full text-center text-white font-bold pb-2 z-30">{{ ((report_data.consumption.carbs*4 / report_data.consumption.calories)*100) | round | int}}%</span>
+                        </div> 
+                    </div>
+                    <div class="text-center text-sm text-slate-500">
+                        <span>{{ macros_list[2] }} (g)</span> 
+                        <span class="block font-semibold text-slate-900">{{ report_data.consumption.carbs | round | int }}</span>
+                        <span class="block">{{ report_data.requirements.carbs_min }}-{{ report_data.requirements.carbs_max }} </span> 
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     {% endif %}
 {% endblock %}
