@@ -1,16 +1,16 @@
 from datetime import date as Date
 from decimal import Decimal
 
-from src.core.periods import calculate_days, calculate_period
+from src.core.periods import calculate_days
 from src.enums import (
-    PeriodType,
     UserProfileActivityLevel,
     UserProfileSex,
     UserProfileWeightGoalRate,
 )
 from src.models import Product
 from src.schemas import ProductComponentCreate
-from src.typed_dicts import Requirements, DailyRequirements, CalorieBalance
+from src.typed_dicts import CalorieBalance, DailyRequirements, Requirements
+
 
 def calculate_calories(protein: float, fat: float, carbohydrates: float) -> float:
     calories = round((protein * 4) + (fat * 9) + (carbohydrates * 4), 2)
@@ -160,7 +160,9 @@ def calculate_standard_portion(weight: float) -> float:
     return factor
 
 
-def calculate_period_requirements(requirements: DailyRequirements, date_from: Date, date_to: Date) -> Requirements:
+def calculate_period_requirements(
+    requirements: DailyRequirements, date_from: Date, date_to: Date
+) -> Requirements:
     period_requirements = {}
     days = calculate_days(date_from, date_to)
 
@@ -170,4 +172,3 @@ def calculate_period_requirements(requirements: DailyRequirements, date_from: Da
             continue
         period_requirements[requirement] = requirements[requirement] * days
     return period_requirements
-

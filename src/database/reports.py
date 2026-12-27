@@ -3,9 +3,9 @@ from datetime import date as Date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from src.typed_dicts import Consumption
 from src.models import Log, Product
 from src.schemas import AvgWeightReport, Top3Report
+from src.typed_dicts import Consumption
 
 # # # # # # # # # # # # # # # # # # # # # # # # REPORTS # # # # # # # # # # # # # # # # # # # # # # # #
 

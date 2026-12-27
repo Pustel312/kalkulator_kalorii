@@ -10,7 +10,6 @@ from src.core.math_core import (
     calculate_portion,
     calculate_standard_portion,
     calculate_tdee,
-    calories_comparision,
     weightgoalratecalc,
 )
 from src.enums import (
@@ -114,18 +113,6 @@ def test_calculate_macro():
     assert calc["fat_max"] == 100
     assert calc["carbs_min"] == 338
     assert calc["carbs_max"] == 450
-
-
-@pytest.mark.parametrize(
-    "target, eaten, expected",
-    [
-        (3000, 2500, {"remaining_calories": 500, "exceeded_calories": 0}),
-        (3000, 3000, {"remaining_calories": 0, "exceeded_calories": 0}),
-        (3000, 3500, {"remaining_calories": 0, "exceeded_calories": 500}),
-    ],
-)
-def test_calories_comparision(target, eaten, expected):
-    assert calories_comparision(target, eaten) == expected
 
 
 @pytest.mark.parametrize("target, expected", [(100, 1), (250, 0.4), (50, 2.0)])

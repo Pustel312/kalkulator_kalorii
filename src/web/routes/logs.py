@@ -12,6 +12,7 @@ from src.api.logs import (
     get_logs_by_date_endpoint,
     get_logs_endpoint,
 )
+from src.api.products import get_products
 from src.auth import get_current_user
 from src.database.session import get_db
 from src.models import User
@@ -41,8 +42,17 @@ def logs_page(
 
 
 @router.get("/add_log_page")
-def add_product_page(request: Request):
-    return templates.TemplateResponse(request=request, name="logs/add_log_page.html")
+def add_product_page(
+    request: Request,
+    session: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    products = get_products(session=session, current_user=current_user)
+
+    return templates.TemplateResponse(
+        request=request, name="logs/add_log_page.html", context={"products": products}
+    )
 
 
 @router.post("/add_log_page")

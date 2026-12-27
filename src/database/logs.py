@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.enums import ProductType
-from src.models import Log
+from src.models import Log, Product
 
 # # # # # # # # # # # # # # # # # # # # # # # # LOGS # # # # # # # # # # # # # # # # # # # # # # # #
 
@@ -38,9 +38,13 @@ def create_log(
 
 
 def load_logs(session: Session, user_id: int):
-    stmt = select(Log).where(Log.user_id == user_id)
+    stmt = (
+        select(Log, Product)
+        .join(Product, Log.product_id == Product.id)
+        .where(Log.user_id == user_id)
+    )
     result = session.execute(stmt)
-    logs = result.scalars().all()
+    logs = result.all()
     return logs
 
 
@@ -52,9 +56,13 @@ def load_log_by_id(session: Session, log_id: int, user_id: int):
 
 
 def load_log_by_date(session: Session, date: Date, user_id: int):
-    stmt = select(Log).where(Log.date == date, Log.user_id == user_id)
+    stmt = (
+        select(Log, Product)
+        .join(Product, Log.product_id == Product.id)
+        .where(Log.date == date, Log.user_id == user_id)
+    )
     result = session.execute(stmt)
-    logs = result.scalars().all()
+    logs = result.all()
     return logs
 
 
