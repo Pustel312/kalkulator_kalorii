@@ -8,6 +8,7 @@ from sqlalchemy import (
     Index,
     Numeric,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy import (
@@ -44,6 +45,9 @@ class Product(Base):
 
     logs: Mapped[list["Log"]] = relationship(back_populates="product")
     user: Mapped["User"] = relationship(back_populates="products")
+    recipe: Mapped["ProductRecipe | None"] = relationship(
+        back_populates="product", cascade="all, delete-orphan", passive_deletes=True
+    )
     components: Mapped[list["ProductComponent"]] = relationship(
         back_populates="parent_product",
         foreign_keys="ProductComponent.parent_product_id",
@@ -97,17 +101,70 @@ class ProductComponent(Base):
 class ProductRecipe(Base):
     __tablename__ = "product_recipe"
 
+    id: Mapped[int] = mapped_column(primary_key=True)
     product_id: Mapped[int] = mapped_column(
-        ForeignKey("products.id", ondelete="CASCADE"), primary_key=True
+        ForeignKey("products.id", ondelete="CASCADE"), unique=True
     )
-    recipe: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     servings: Mapped[int]
-    preparation_time: Mapped[int | None] = mapped_column(default=None, nullable=True)
+
+    product: Mapped["Product"] = relationship(back_populates="recipe")
+    recipe_steps: Mapped[list["ProductRecipeStep"]] = relationship(
+        back_populates="recipe",
+        order_by="ProductRecipeStep.step_number",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    recipe_completions: Mapped[list["ProductRecipeCompletion"]] = relationship(
+        back_populates="recipe", cascade="all, delete-orphan", passive_deletes=True
+    )
 
     __table_args__ = (
-        CheckConstraint("length(recipe) >= 1", name="PRrecipe_is_not_empty"),
         CheckConstraint("servings > 0", name="PRservings_higher_than_zero"),
-        CheckConstraint("preparation_time >= 0", name="PRpreparation_time_nonnegative"),
+    )
+
+
+class ProductRecipeStep(Base):
+    __tablename__ = "product_recipe_steps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(
+        ForeignKey("product_recipe.id", ondelete="CASCADE")
+    )
+    step_number: Mapped[int]
+    instruction: Mapped[str] = mapped_column(Text)
+    duration_seconds: Mapped[int]
+
+    recipe: Mapped["ProductRecipe"] = relationship(back_populates="recipe_steps")
+
+    __table_args__ = (
+        CheckConstraint("length(instruction) >=1", name="PRSinstruction_is_not_empty"),
+        CheckConstraint("step_number > 0", name="PRSstep_number_higher_than_zero"),
+        CheckConstraint(
+            "duration_seconds >= 0", name="PRSduration_seconds_non_negative"
+        ),
+        UniqueConstraint("recipe_id", "step_number", name="uq_recipe_step_number"),
+    )
+
+
+class ProductRecipeCompletion(Base):
+    __tablename__ = "product_recipe_completion"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(
+        ForeignKey("product_recipe.id", ondelete="CASCADE")
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    completed_at: Mapped[Date]
+    duration_seconds: Mapped[int]
+
+    recipe: Mapped["ProductRecipe"] = relationship(back_populates="recipe_completions")
+    user: Mapped["User"] = relationship(back_populates="recipe_completions")
+
+    __table_args__ = (
+        CheckConstraint(
+            "duration_seconds >= 0", name="PRCduration_seconds_non_negative"
+        ),
     )
 
 
@@ -155,6 +212,9 @@ class User(Base):
     )
     products: Mapped[list["Product"]] = relationship(back_populates="user")
     logs: Mapped[list["Log"]] = relationship(back_populates="user")
+    recipe_completions: Mapped[list["ProductRecipeCompletion"]] = relationship(
+        back_populates="user"
+    )
 
 
 class UserProfile(Base):
