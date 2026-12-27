@@ -17,12 +17,14 @@ from src.database.products import (
     load_components,
     load_products,
     load_products_by_id,
+    load_products_by_type,
     load_recipe_by_product_id,
     search_products,
     update_product,
     update_recipe,
 )
 from src.database.session import get_db
+from src.enums import ProductType
 from src.models import User
 from src.schemas import (
     ProductComponentResult,
@@ -86,13 +88,24 @@ def get_products(
     return products
 
 
-@router.get("/products/search", tags=["Products"], response_model=list[ProductResponse])
-def search_products_endpoint(
-    phrase: str,
+@router.get("/products", tags=["Products"], response_model=list[ProductResponse])
+def get_products_by_type_endpoint(
+    type: ProductType,
     session: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    products = search_products(session, phrase, current_user.id)
+    products = load_products_by_type(type, session, current_user.id)
+    return products
+
+
+@router.get("/products/search", tags=["Products"], response_model=list[ProductResponse])
+def search_products_endpoint(
+    phrase: str,
+    type: ProductType = ProductType.dish,
+    session: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    products = search_products(type, session, phrase, current_user.id)
     return products
 
 

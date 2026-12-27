@@ -3,32 +3,41 @@ from datetime import date as Date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.typed_dicts import Consumption
 from src.models import Log, Product
 from src.schemas import AvgWeightReport, Top3Report
 
 # # # # # # # # # # # # # # # # # # # # # # # # REPORTS # # # # # # # # # # # # # # # # # # # # # # # #
 
 
-def sum_day(session: Session, date_from: Date, date_to: Date, user_id: int):
-    stmt = select(
-        func.coalesce(func.sum(Log.calories), 0),
-        func.coalesce(func.sum(Log.protein), 0),
-        func.coalesce(func.sum(Log.fat), 0),
-        func.coalesce(func.sum(Log.carbs), 0),
-        func.count(Log.id),
-        func.count(func.distinct(Log.date)),
-    ).where(Log.date.between(date_from, date_to), Log.user_id == user_id)
-    calories, protein, fat, carbs, log_count, days_with_logs = session.execute(
-        stmt
-    ).one()
-    return {
-        "calories": calories,
-        "protein": protein,
-        "fat": fat,
-        "carbs": carbs,
-        "log_count": log_count,
-        "days_with_logs": days_with_logs,
-    }
+def load_daily_consumption(
+    session: Session, date_from: Date, date_to: Date, user_id: int
+) -> dict[Date, Consumption]:
+    """
+    Funkcja ma za zadanie grupować wyniki dla kalorii i makroskładników podług dat i zwracać
+    słownik z danymi.
+    """
+    stmt = (
+        select(
+            func.coalesce(func.sum(Log.calories), 0),
+            func.coalesce(func.sum(Log.protein), 0),
+            func.coalesce(func.sum(Log.fat), 0),
+            func.coalesce(func.sum(Log.carbs), 0),
+            Log.date,
+        )
+        .where(Log.date.between(date_from, date_to), Log.user_id == user_id)
+        .group_by(Log.date)
+    )
+    result = session.execute(stmt).all()
+    daily_consumption = {}
+    for calories, protein, fat, carbs, date in result:
+        daily_consumption[date] = {
+            "calories": calories,
+            "protein": protein,
+            "fat": fat,
+            "carbs": carbs,
+        }
+    return daily_consumption
 
 
 def report_top_eaten_products(session: Session, user_id: int):

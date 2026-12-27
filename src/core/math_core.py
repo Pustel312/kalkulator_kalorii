@@ -1,14 +1,16 @@
 from datetime import date as Date
 from decimal import Decimal
 
+from src.core.periods import calculate_days, calculate_period
 from src.enums import (
+    PeriodType,
     UserProfileActivityLevel,
     UserProfileSex,
     UserProfileWeightGoalRate,
 )
 from src.models import Product
 from src.schemas import ProductComponentCreate
-
+from src.typed_dicts import Requirements, DailyRequirements, CalorieBalance
 
 def calculate_calories(protein: float, fat: float, carbohydrates: float) -> float:
     calories = round((protein * 4) + (fat * 9) + (carbohydrates * 4), 2)
@@ -142,20 +144,30 @@ def calculate_macro(target_calories: int):
     }
 
 
-def calories_comparision(target_calories: int, eaten_calories: int) -> int:
+def calories_comparison(target_calories: int, eaten_calories: float) -> CalorieBalance:
     remaining_calories = max(target_calories - eaten_calories, 0)
     exceeded_calories = max(eaten_calories - target_calories, 0)
+    percentage_calories = (eaten_calories / target_calories) * 100
     return {
         "remaining_calories": round(remaining_calories),
         "exceeded_calories": round(exceeded_calories),
+        "percentage_calories": round(percentage_calories),
     }
-
-
-def calculate_days(date_from: Date, date_to: Date) -> int:
-    days = (date_to - date_from).days + 1
-    return days
 
 
 def calculate_standard_portion(weight: float) -> float:
     factor = 100 / weight
     return factor
+
+
+def calculate_period_requirements(requirements: DailyRequirements, date_from: Date, date_to: Date) -> Requirements:
+    period_requirements = {}
+    days = calculate_days(date_from, date_to)
+
+    for requirement in requirements:
+        # BMR i TDEE pozostają wartościami dziennymi
+        if requirement in ("bmr", "tdee"):
+            continue
+        period_requirements[requirement] = requirements[requirement] * days
+    return period_requirements
+

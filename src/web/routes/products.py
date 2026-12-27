@@ -7,17 +7,25 @@ from sqlalchemy.orm import Session
 
 from src.api.products import (
     change_product_visibility_endpoint,
+    create_composed_product_endpoint,
     create_product_endpoint,
     delete_products_endpoint,
     get_products,
+    get_products_by_type_endpoint,
     search_products_endpoint,
     update_product_endpoint,
 )
 from src.auth import get_current_user
 from src.database.products import load_owned_product_by_id
 from src.database.session import get_db
+from src.enums import ProductType
 from src.models import User
-from src.schemas import ProductCreate, ProductUpdate
+from src.schemas import (
+    ProductComponentCreate,
+    ProductCreate,
+    ProductCreateComposed,
+    ProductUpdate,
+)
 
 router = APIRouter()
 
@@ -25,28 +33,45 @@ templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates"
 
 
 @router.get("/add_product_page")
-def add_product_page(request: Request):
+def add_product_page(request: Request, mode: str = "simple"):
     return templates.TemplateResponse(
-        request=request, name="products/add_product_page.html"
+        request=request, name="products/add_product_page.html", context={"mode": mode}
     )
 
 
 @router.get("/products_page")
 def products_page(
     request: Request,
+    type: ProductType = ProductType.dish,
     phrase: str = "",
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ):
     if phrase:
         products = search_products_endpoint(
-            phrase=phrase, session=session, current_user=current_user
+            type=type, phrase=phrase, session=session, current_user=current_user
         )
     else:
-        products = get_products(session=session, current_user=current_user)
+        products = get_products_by_type_endpoint(
+            type, session=session, current_user=current_user
+        )
     return templates.TemplateResponse(
         request=request,
         name="products/products_page.html",
+        context={"products": products, "type": type},
+    )
+
+
+@router.get("/component_row")
+def component_row_page(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+):
+    products = get_products(current_user=current_user, session=session)
+    return templates.TemplateResponse(
+        request=request,
+        name="products/component_row.html",
         context={"products": products},
     )
 
@@ -209,4 +234,56 @@ def delete_product_on_page(
             },
             status_code=404,
         )
+    return RedirectResponse(url="/products_page", status_code=303)
+
+
+@router.post("/add_composed_product_page")
+def add_composed_product_endpoint(
+    request: Request,
+    name: str = Form(),
+    type: ProductType = Form(),
+    product_ids: list[int] = Form(),
+    weights: list[float] = Form(),
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+):
+    try:
+        components = [
+            ProductComponentCreate(product_id=product_id, weight=weight)
+            for product_id, weight in zip(product_ids, weights, strict=True)
+        ]
+
+        product = ProductCreateComposed(
+            name=name,
+            type=type,
+            components=components,
+        )
+        create_composed_product_endpoint(
+            product=product, session=session, current_user=current_user
+        )
+    except HTTPException as exc:
+        if exc.status_code == 409:
+            return templates.TemplateResponse(
+                request=request,
+                name="products/add_product_page.html",
+                context={
+                    "error": "Produkt o tej nazwie już istnieje!",
+                    "product": product,
+                    "mode": "composite",
+                },
+                status_code=409,
+            )
+        elif exc.status_code == 404:
+            return templates.TemplateResponse(
+                request=request,
+                name="products/add_product_page.html",
+                context={
+                    "error": "Produkt nie istnieje albo nie jest dostępny dla użytkownika",
+                    "product": product,
+                    "mode": "composite",
+                },
+                status_code=404,
+            )
+        else:
+            raise
     return RedirectResponse(url="/products_page", status_code=303)
