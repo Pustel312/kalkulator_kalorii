@@ -76,26 +76,41 @@ class ProductComponentResult(BaseModel):
 
 # # # # # # # # # # # # # # # # # # # # # # # # RECIPES # # # # # # # # # # # # # # # # # # # # # # # #
 
+class ProductRecipeStepCreate(BaseModel):
+    instruction: str = Field(..., min_length=1, description="singular step")
+    duration_seconds: int = Field(..., ge=0, description="duration for singular step") 
 
 class ProductRecipeCreate(BaseModel):
-    product_id: int
-    recipe: str = Field(..., min_length=1, description="recipe")
+    product_id: int = Field(..., gt=0)
+    description: str | None = Field(default=None, min_length=1, description="description")
     servings: int = Field(..., gt=0, description="number of servings")
-    preparation_time: int | None = Field(
-        default=None, ge=0, description="time of preparation"
-    )
+    recipe_steps: list[ProductRecipeStepCreate] = Field(..., min_length=1, description="list of steps")
 
+class ProductRecipeStepResponse(ProductRecipeStepCreate):
+    id: int
+    recipe_id: int = Field(..., gt=0, description="Recipe id")
+    step_number: int = Field(..., gt=0, description="Number of specified step")
 
-class ProductRecipeResponse(ProductRecipeCreate):
     model_config = ConfigDict(from_attributes=True)
 
+class ProductRecipeResponse(BaseModel):
+    id: int
+    product_id: int
+    description: str | None = Field(default=None, min_length=1, description="description")
+    servings: int = Field(..., gt=0, description="number of servings")
+    recipe_steps: list[ProductRecipeStepResponse] = Field(..., min_length=1, description="list of steps")
 
-class ProductRecipeUpdate(BaseModel):
-    recipe: str | None = Field(default=None, min_length=1)
-    servings: int | None = Field(default=None, gt=0)
-    preparation_time: int | None = Field(default=None, ge=0)
+    model_config = ConfigDict(from_attributes=True)
 
+class ProductRecipeCompletionCreate(BaseModel):
+    duration_seconds: int = Field(..., ge=0)
 
+class ProductRecipeCompletionResponse(ProductRecipeCompletionCreate):
+    id: int
+    recipe_id: int = Field(..., gt=0, description="Recipe id")
+    completed_at: Date
+
+    model_config = ConfigDict(from_attributes=True)
 # # # # # # # # # # # # # # # # # # # # # # # # LOGS # # # # # # # # # # # # # # # # # # # # # # # #
 
 
