@@ -3,9 +3,10 @@ from sqlalchemy.orm import Session
 
 from src.core.math_core import calculate_calories
 from src.enums import ProductType
-from src.models import Product, ProductComponent, ProductRecipe
-from src.schemas import ProductRecipeUpdate, ProductUpdate
+from src.models import Product, ProductComponent, ProductRecipe, ProductRecipeStep, ProductRecipeCompletion
+from src.schemas import ProductUpdate
 
+from datetime import date as Date
 
 # # # # # # # # # # # # # # # # # # # # # # # # PRODUCTS # # # # # # # # # # # # # # # # # # # # # # # #
 def create_product(
@@ -201,63 +202,63 @@ def create_component(
 
 
 # # # # # # # # # # # # # # # # # # # # # # # # RECIPES # # # # # # # # # # # # # # # # # # # # # # # #
-def load_recipe_by_product_id(session: Session, owner_id: int, product_id: int):
-    existing_product = load_owned_product_by_id(session, product_id, owner_id)
-    if not existing_product:
-        return None
+def get_recipe(
+    session: Session,
+    product_id: int
+):
     stmt = select(ProductRecipe).where(ProductRecipe.product_id == product_id)
     result = session.execute(stmt)
-    existing_recipe = result.scalar_one_or_none()
-    if not existing_recipe:
-        return False
-    return existing_recipe
-
+    recipe = result.scalar_one_or_none()
+    return recipe
 
 def create_recipe(
     session: Session,
-    owner_id: int,
     product_id: int,
-    recipe: str,
+    description: str | None,
     servings: int,
-    preparation_time: int | None = None,
-):
-    existing_recipe = load_recipe_by_product_id(session, owner_id, product_id)
-    if existing_recipe is None:
-        return None
-    if existing_recipe:
-        return False
-    new_recipe = ProductRecipe(
+) -> ProductRecipe:
+
+    recipe = ProductRecipe(
         product_id=product_id,
-        recipe=recipe,
-        servings=servings,
-        preparation_time=preparation_time,
+        description=description,
+        servings=servings
     )
-    session.add(new_recipe)
+    session.add(recipe)
     session.flush()
-    return new_recipe
+    return recipe
 
+def create_recipe_step(
+    session: Session,
+    recipe_id: int,
+    step_number: int,
+    instruction: str,
+    duration_seconds: int
+) -> ProductRecipeStep:
+    
+    recipe_step = ProductRecipeStep(
+        recipe_id=recipe_id,
+        step_number=step_number,
+        instruction=instruction,
+        duration_seconds=duration_seconds
+    )
+    session.add(recipe_step)
+    return recipe_step
 
-def update_recipe(
-    session: Session, owner_id: int, recipe_update: ProductRecipeUpdate, product_id: int
-):
-    existing_recipe = load_recipe_by_product_id(session, owner_id, product_id)
-    if existing_recipe is None:
-        return None
-    if not existing_recipe:
-        return False
-    update_data = recipe_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(existing_recipe, field, value)
+def create_recipe_completion(
+    session: Session,
+    recipe_id: int,
+    user_id: int,
+    completed_at: Date,
+    duration_seconds: int
+) -> ProductRecipeCompletion:
+    
+    recipe_completion = ProductRecipeCompletion(
+        recipe_id=recipe_id,
+        user_id=user_id,
+        completed_at=completed_at,
+        duration_seconds=duration_seconds
+    )
+
+    session.add(recipe_completion)
     session.flush()
-    return existing_recipe
-
-
-def delete_recipe(session: Session, owner_id: int, product_id: int):
-    existing_recipe = load_recipe_by_product_id(session, owner_id, product_id)
-    if existing_recipe is None:
-        return None
-    if not existing_recipe:
-        return False
-    session.delete(existing_recipe)
-    session.flush()
-    return True
+    return recipe_completion

@@ -11,17 +11,17 @@ from src.database.products import (
     change_product_visibility,
     create_component,
     create_product,
-    create_recipe,
     delete_product,
-    delete_recipe,
     load_components,
     load_products,
     load_products_by_id,
+    load_private_products_by_id,
     load_products_by_type,
-    load_recipe_by_product_id,
     search_products,
     update_product,
-    update_recipe,
+    get_recipe,
+    create_recipe,
+    create_recipe_step
 )
 from src.database.session import get_db
 from src.enums import ProductType
@@ -30,11 +30,11 @@ from src.schemas import (
     ProductComponentResult,
     ProductCreate,
     ProductCreateComposed,
-    ProductRecipeCreate,
-    ProductRecipeResponse,
-    ProductRecipeUpdate,
     ProductResponse,
     ProductUpdate,
+    ProductRecipeCreate,
+    ProductRecipeResponse,
+    ProductRecipeStepCreate
 )
 
 router = APIRouter()
@@ -265,82 +265,48 @@ def get_composed_product_details(
 # # # # # # # # # # # # # # # # # # # # # # # # RECIPES # # # # # # # # # # # # # # # # # # # # # # # #
 
 
-@router.post("/recipes", response_model=ProductRecipeResponse, tags=["Recipes"])
+@router.post("/recipes", response_model=ProductRecipeResponse, status_code=201, tags=["Recipes"])
 def create_recipe_endpoint(
     recipe: ProductRecipeCreate,
     session: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    try:
-        created_recipe = create_recipe(
-            session=session,
-            owner_id=current_user.id,
-            product_id=recipe.product_id,
-            recipe=recipe.recipe,
-            servings=recipe.servings,
-            preparation_time=recipe.preparation_time,
-        )
-        if created_recipe is None:
-            raise HTTPException(status_code=404, detail="Product not found")
-        if not created_recipe:
-            raise HTTPException(status_code=409, detail="Product already has recipe")
-        session.commit()
-        return created_recipe
-    except Exception:
-        session.rollback()
-        raise
-
-
-@router.get("/recipes", response_model=ProductRecipeResponse, tags=["Recipes"])
-def get_recipe_endpoint(
-    product_id: int,
-    session: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    existing_recipe = load_recipe_by_product_id(session, current_user.id, product_id)
-    if existing_recipe is None:
+    #Zabezpieczenie przed nieistniejącym produktem.
+    product = load_private_products_by_id(
+        session=session,
+        product_id=recipe.product_id,
+        owner_id=current_user.id
+    )
+    if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    if not existing_recipe:
-        raise HTTPException(status_code=404, detail="Product has no recipe")
-    return existing_recipe
-
-
-@router.patch("/recipes", response_model=ProductRecipeResponse, tags=["Recipes"])
-def update_recipe_endpoint(
-    product_id: int,
-    recipe_update: ProductRecipeUpdate,
-    session: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    try:
-        updated_recipe = update_recipe(
-            session, current_user.id, recipe_update, product_id
+    #Produkt istnieje ale nie spełnia wymagań, tutaj: nie posiada składników.
+    if not product.components:
+        raise HTTPException(
+            status_code=422,
+            detail="Product must contain ingredients"
         )
-        if updated_recipe is None:
-            raise HTTPException(status_code=404, detail="Product not found")
-        if not updated_recipe:
-            raise HTTPException(status_code=404, detail="Product has no recipe")
-        session.commit()
-        return updated_recipe
-    except Exception:
-        session.rollback()
-        raise
-
-
-@router.delete("/recipes", tags=["Recipes"])
-def delete_recipe_endpoint(
-    product_id: int,
-    session: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
+    #Zabezpieczenie przed już istniejącym przepisem.
+    existing_recipe = get_recipe(session, recipe.product_id)
+    if existing_recipe:
+        raise HTTPException(status_code=409, detail="Recipe already exists!")
     try:
-        deleted_recipe = delete_recipe(session, current_user.id, product_id)
-        if deleted_recipe is None:
-            raise HTTPException(status_code=404, detail="Product not found")
-        if not deleted_recipe:
-            raise HTTPException(status_code=404, detail="Product has no recipe")
+        new_recipe = create_recipe(
+            session=session,
+            product_id=recipe.product_id,
+            description=recipe.description,
+            servings=recipe.servings,
+        )
+
+        for step_number, step in enumerate(recipe.recipe_steps, start=1):
+            create_recipe_step(
+                session=session,
+                recipe_id = new_recipe.id,
+                step_number=step_number,
+                instruction=step.instruction,
+                duration_seconds=step.duration_seconds,
+            )
         session.commit()
-        return {"status": "ok", "message": "Recipe is deleted"}
+        return new_recipe
     except Exception:
         session.rollback()
         raise
